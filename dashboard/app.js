@@ -178,7 +178,7 @@
     var lt = Math.log10(row.tvl_usd);
     return D.traded.slice().sort(function (a, b) {
       return Math.abs(Math.log10(a.tvl_usd) - lt) - Math.abs(Math.log10(b.tvl_usd) - lt);
-    }).slice(0, 3);
+    }).slice(0, 5);
   }
 
   function compTable(list) {
@@ -199,7 +199,7 @@
   function openModal(row, list) {
     var v = row.valuation, m = D.model;
     var drivers = [];
-    if (v.sector_traded > 0) drivers.push('a sector lift of ' + v.sector_mult.toFixed(2) + ' times');
+    if (v.sector_traded > 0 && v.sector_mult !== 1) drivers.push('a sector lift of ' + v.sector_mult.toFixed(2) + ' times');
     if (v.velocity_mult !== 1) drivers.push('a seven-day velocity of ' + v.velocity_mult.toFixed(2) + ' times');
     if (v.age_mult !== 1) drivers.push('an age tilt of ' + v.age_mult.toFixed(2) + ' times');
     var driverText = drivers.length ? ' with ' + (drivers.length > 1 ? drivers.slice(0, -1).join(', ') + ', and ' + drivers[drivers.length - 1] : drivers[0]) : '';
@@ -222,6 +222,9 @@
     var secTr = 0;
     m.sectors.forEach(function (s) { if (s.category === row.category) secTr = s.traded; });
     var secPre = D.rows.filter(function (r) { return r.category === row.category; }).length;
+    var cc = closestComps(row);
+    var cr = cc.map(function (t) { return t.mcap_tvl; }).sort(function (a, b) { return a - b; });
+    var cn = '<p class="panel-sub">Cohort median ' + M.medianOf(cr).toFixed(2) + 'x · IQR ' + M.quartileOf(cr, .25).toFixed(2) + 'x–' + M.quartileOf(cr, .75).toFixed(2) + 'x; the curve fits the middle, P25–P75 ' + mc(v.p25_usd) + '–' + mc(v.p75_usd) + '.</p>';
     $('modalBody').innerHTML =
       modalHead('#' + row.rank + ' ' + esc(row.name) + ' ' +
       (row.in_watchlist ? '<span class="badge watch">Watchlist</span> ' : '') +
@@ -245,7 +248,7 @@
         valRow('Launch odds', row.launch_odds.toFixed(3)) +
         valRow('Implied value = expected value', mc(row.implied_value_usd)) +
         '</div>') +
-      panel('Closest Size-Tier Comps', 'Nearest TVL cohort', compTable(closestComps(row))) +
+      panel('Closest Size-Tier Comps', 'Nearest TVL cohort', compTable(cc) + cn) +
       panel('Sector Comps', esc(row.category) + ' · ' + secTr + '/' + (secTr + secPre) + ' launched',
         sectorComps.length ? compTable(sectorComps) : '<p>No traded comp in this sector — full shrinkage to the size curve.</p>') +
       '</div><div>' +
@@ -312,6 +315,7 @@
     $('countWatch').textContent = String(s.watchlist_covered);
     $('countEarly').textContent = String(s.early_count);
     $('countLive').textContent = String(D.traded.length);
+    // P25 = 25th-percentile estimate; Net EV = P25 airdrop share minus 90d cost; Launch Odds = fitted P(launch) from age×TVL cells + category + 7d change (lower-bound proxy).
     $('modelAccuracy').textContent = 'Model check: LOOCV N=' + m.traded_count + ', size curve within ' + m.oos_fold_err + 'x (ρ ' + m.spearman_rho + '). Launch odds (age×TVL cells + category + 7d change) ' + o.mean_auc.toFixed(2) + ' AUC held-out.' + (o.flat ? ' Flat prior — no held-out signal.' : '');
     $('footer').textContent = s.source + ' · Floor ' + mc(s.floor_usd) + ' · 100% offline · Shared dashboard/model.js engine · TVL-calibrated ticket Net EV (1k / 5k / 20k dollars)';
     fillOpts('sectorSel', [['', 'All Sectors']].concat(s.top_categories.map(function (c) { return [c.name, c.name + ' (' + c.count + ')']; })));
