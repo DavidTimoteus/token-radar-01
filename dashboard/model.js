@@ -707,7 +707,7 @@
     pushStep(steps, meta, hold, money2(fee.gas) + ' exit', '2 min / week', fee.gas);
     if (verdict !== 'SKIP') {
       pushStep(steps, meta, 'Risk check: if 7d TVL drops 10% or the verdict flips to SKIP, halve the ' + moneyFull(ticket) + ' ticket and exit the rest within a week.', money2(fee.gas) + ' exit', '5 min weekly', fee.gas);
-      pushStep(steps, meta, 'Claim ' + p.name + '\u2019s epoch badges and revoke stale approvals on ' + farmChain + '.', money2(fee.gas) + ' revoke', '4 min exit', fee.gas);
+      pushStep(steps, meta, 'Recheck ' + cat + ' launches monthly; if ' + p.name + ' TVL falls below ' + moneyCompact(Math.round(tvl / 2)) + ', exit the position and revoke approvals on ' + farmChain + '.', money2(fee.gas) + ' exit', '5 min monthly', fee.gas);
     }
     row.farm_steps = steps;
     row.step_meta = meta;
