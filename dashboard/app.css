@@ -33,7 +33,7 @@ body{margin:0;background:var(--bg);color:var(--ik);font-family:var(--sa);font-si
 .reset{margin-left:auto;border:1px solid var(--ln);background:var(--sf);border-radius:4px;padding:6px 12px;cursor:pointer;font:inherit;font-size:13px}
 .legend{margin-top:8px;padding:10px 16px}
 .legend h2{margin:0 0 8px;font-size:15px}
-.legend p{margin:6px 0;color:var(--ik)}
+.legend p{margin:4px 0;color:var(--ik)}
 .banner{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;padding:10px 14px;background:var(--as);border:1px solid var(--ac);border-radius:4px;font-size:13px}
 .banner .reset{margin-left:0}
 .note{margin:12px 2px 0;color:var(--mu);font-size:13px;font-style:italic}
@@ -43,14 +43,14 @@ body{margin:0;background:var(--bg);color:var(--ik);font-family:var(--sa);font-si
 .badge.skip{background:var(--dg);color:#fff}
 .badge.watch,.badge.ticker{background:var(--ws);color:var(--wn);border:1px solid var(--wn)}
 .tag{display:inline-block;font-size:11px;background:var(--sf);border:1px solid var(--ln);border-radius:3px;padding:1px 6px;margin:1px 2px 1px 0;color:var(--mu)}
-.reason{display:block;margin-top:4px;color:var(--mu);font-size:12.5px;line-height:1.4}
+.reason{display:block;margin-top:2px;color:var(--mu);font-size:12.5px;line-height:1.4}
 .sub{display:block;color:var(--fa);font-size:12px;margin-top:2px}
 .pos{color:var(--ac)}.neg{color:var(--dg)}.flat{color:var(--mu)}
 .table-wrap{margin-top:8px;overflow-x:auto}
 table{width:100%;border-collapse:collapse}
 th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--mu);padding:8px 10px;border-bottom:1px solid var(--ln);white-space:nowrap;cursor:pointer}
 th.sorted::after{content:" ▲"}th.sorted.desc::after{content:" ▼"}
-td{padding:8px 10px;border-bottom:1px solid var(--sf);vertical-align:top}
+td{padding:6px 10px;border-bottom:1px solid var(--sf);vertical-align:top}
 tbody tr{cursor:pointer}tbody tr:hover{background:var(--sf)}
 td.rank{width:44px;white-space:nowrap}
 td.rank.top10{color:var(--ac);font-weight:700}
