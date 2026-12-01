@@ -13,7 +13,7 @@ import { buildDossier } from './vendor/makefun-board.ts';
 import './dashboard/model.js';
 
 const MODEL = (globalThis as any).RadarModel;
-const MODEL_VERSION = 'token-radar-v7-sizecurve-loocv-logistic-odds-gate';
+const MODEL_VERSION = 'token-radar-v8-sizecurve-loocv-logistic-odds-gate';
 const DASH_FILES = ['index.html', 'app.css', 'app.js', 'model.js'];
 
 const root = dirname(fileURLToPath(import.meta.url));
