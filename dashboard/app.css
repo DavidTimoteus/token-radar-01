@@ -82,3 +82,14 @@ td .bar i{display:block;height:100%;background:var(--ac)}
 .step .n{flex:none;width:22px;height:22px;border-radius:50%;background:var(--ac);color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:700}
 .step .badges{margin-top:3px}
 @media (max-width:960px){.kpis,.stats4,.detail2{grid-template-columns:1fr}.brand h1{font-size:20px}}
+/* Accessibility and interaction polish (web interface guidelines + dashboard checklist) */
+:root{color-scheme:light}
+body{-webkit-tap-highlight-color:transparent}
+.num,td.num,.kpi-value,.pill b,.tab .count,td.rank,.stat .v,.valgrid .v{font-variant-numeric:tabular-nums}
+button,.tab,.chip,.reset,.cost-btn,th{touch-action:manipulation}
+.tab,.chip,.reset,.cost-btn,.modal-close{transition:background-color .15s ease,color .15s ease,border-color .15s ease}
+tbody tr{transition:background-color .15s ease}
+.tab:hover,.chip:hover,.reset:hover,.cost-btn:hover{border-color:var(--ac)}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.modal-backdrop{overscroll-behavior:contain}
+@media (prefers-reduced-motion:reduce){.tab,.chip,.reset,.cost-btn,.modal-close,tbody tr{transition:none}}

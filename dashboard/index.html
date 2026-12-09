@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f1e7">
 <title>Token Launch Radar — Empirical Comps and Net-EV Research Desk</title>
 <link rel="stylesheet" href="app.css">
 </head>
@@ -52,12 +53,12 @@
 <button class="tab" data-view="live">Traded Comps <span class="count" id="countLive">—</span></button>
 </div>
 <div class="controls">
-<input id="search" type="text" placeholder="Search protocol, sector, chain (/)">
-<select id="sectorSel"><option value="">All Sectors</option></select>
-<select id="chainSel"><option value="">All Chains</option></select>
-<select id="verdictSel"></select>
-<select id="growthSel"></select>
-<select id="sortSel"></select>
+<input id="search" type="text" name="search" autocomplete="off" aria-label="Search protocol, sector, or chain" placeholder="Search protocol, sector, chain… (/)">
+<select id="sectorSel" name="sectorSel" aria-label="Filter by sector"><option value="">All Sectors</option></select>
+<select id="chainSel" name="chainSel" aria-label="Filter by chain"><option value="">All Chains</option></select>
+<select id="verdictSel" name="verdictSel" aria-label="Filter by verdict"></select>
+<select id="growthSel" name="growthSel" aria-label="Filter by 7-day growth"></select>
+<select id="sortSel" name="sortSel" aria-label="Sort board"></select>
 </div>
 <div class="chips">
 <span class="chips-label">Liquid Chains:</span>
@@ -68,6 +69,7 @@
 <section class="card legend" id="legend">
 <h2>How to read this board</h2>
 <p>Rank is by Implied Value — the size-curve value × Launch Odds. Click a row for Why this rank, the valuation arithmetic, and the farm plan.</p>
+<p><strong>Rank and verdict answer different questions.</strong> Rank measures expected value if the token launches. The verdict measures whether farming it pays after 90-day costs at the P25 estimate. A top-ranked row can still be SKIP to farm today — read both before acting.</p>
 <p><span class="badge farm">FARM</span> FARM means P25 Net EV at least $2. <span class="badge thin">THIN</span> THIN means marginal, or check overlap first. <span class="badge skip">SKIP</span> SKIP means 7d outflow worse than −10%, TVL under $8M, or P25 Net EV under −$2.</p>
 <p id="modelAccuracy">Model check: loading…</p>
 </section>
@@ -87,7 +89,7 @@
 </div>
 <div class="modal-backdrop" id="modalBackdrop" hidden>
 <div class="modal">
-<button class="modal-close" id="modalClose">×</button>
+<button class="modal-close" id="modalClose" aria-label="Close detail">×</button>
 <div id="modalBody"></div>
 </div>
 </div>

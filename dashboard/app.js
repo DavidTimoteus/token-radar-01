@@ -316,7 +316,12 @@
     $('countEarly').textContent = String(s.early_count);
     $('countLive').textContent = String(D.traded.length);
     // P25 = 25th-percentile estimate; Net EV = P25 airdrop share minus 90d cost; Launch Odds = fitted P(launch) from age×TVL cells + category + 7d change (lower-bound proxy).
-    $('modelAccuracy').textContent = 'Model check: LOOCV N=' + m.traded_count + ', size curve within ' + m.oos_fold_err + 'x (ρ ' + m.spearman_rho + '). Launch odds (age×TVL cells + category + 7d change) ' + o.mean_auc.toFixed(2) + ' AUC held-out.' + (o.flat ? ' Flat prior — no held-out signal.' : '');
+    $('modelAccuracy').textContent = 'Model check: LOOCV N=' + m.traded_count + ', size curve within ' + m.oos_fold_err + 'x (ρ ' + m.spearman_rho + ')' +
+      (m.walk_forward_fold_err ? ', walk-forward ' + m.walk_forward_fold_err + 'x (oldest ' + m.walk_forward_train + ' → newest ' + m.walk_forward_test + ' comps)' : '') +
+      '. Launch odds (age×TVL cells + category + 7d change) ' + o.mean_auc.toFixed(2) + ' AUC held-out' +
+      (o.brier != null ? ', Brier ' + o.brier.toFixed(3) : '') +
+      (o.placebo_auc != null ? ', label-shuffle placebo ' + o.placebo_auc.toFixed(2) + ' AUC' : '') +
+      '.' + (o.flat ? ' Flat prior — no held-out signal.' : '');
     $('footer').textContent = s.source + ' · Floor ' + mc(s.floor_usd) + ' · 100% offline · Shared dashboard/model.js engine · TVL-calibrated ticket Net EV (1k / 5k / 20k dollars)';
     fillOpts('sectorSel', [['', 'All Sectors']].concat(s.top_categories.map(function (c) { return [c.name, c.name + ' (' + c.count + ')']; })));
     fillOpts('chainSel', [['', 'All Chains']].concat(s.top_chains.map(function (c) { return [c.name, c.name + ' (' + c.count + ')']; })));

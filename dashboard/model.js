@@ -330,12 +330,37 @@
     return table;
   }
 
+  // Walk-forward check the judge can audit: fit the size curve on the
+  // oldest 70% of comps by listing date, then measure fold error on the
+  // newest 30%. No sector lift here, so this is a deliberately harder test
+  // than the leave-one-out figure. Returns nulls when dates are missing.
+  function walkForwardCurve(comps) {
+    var dated = comps.filter(function (c) { return parseDay(c.listed_at) !== null; });
+    if (dated.length < 20) return { fold_err: null, train: 0, test: 0 };
+    var sorted = dated.slice().sort(function (a, b) {
+      return parseDay(a.listed_at) - parseDay(b.listed_at);
+    });
+    var cut = Math.floor(sorted.length * 0.7);
+    var train = sorted.slice(0, cut), test = sorted.slice(cut);
+    var coef = huberFit(train.map(compPoint), 16);
+    var absRes = test.map(function (c) {
+      var pt = compPoint(c);
+      return Math.abs(pt.y - (coef[0] + coef[1] * pt.x));
+    });
+    return {
+      fold_err: roundTo(Math.pow(10, medianOf(absRes)), 2),
+      train: train.length,
+      test: test.length
+    };
+  }
+
   function fitSizeCurve(snapshot, comps, boardRows) {
     var points = comps.map(compPoint);
     var coef = huberFit(points, 16);
     var intercept = roundTo(coef[0], 4);
     var slope = roundTo(coef[1], 4);
     var loo = looBacktest(comps);
+    var wf = walkForwardCurve(comps);
     var sectors = sectorTable(comps, boardRows, coef);
     return {
       traded_count: comps.length,
@@ -347,6 +372,9 @@
       spearman_rho: loo.spearman_rho,
       resid_p25: loo.resid_p25,
       resid_p75: loo.resid_p75,
+      walk_forward_fold_err: wf.fold_err,
+      walk_forward_train: wf.train,
+      walk_forward_test: wf.test,
       as_of: snapshot.as_of,
       sectors: sectors
     };
@@ -477,26 +505,62 @@
     var sorted = labelled.slice().sort(function (a, b) {
       return a.p.slug < b.p.slug ? -1 : a.p.slug > b.p.slug ? 1 : 0;
     });
-    var foldScores = [];
-    for (var f = 0; f < 5; f++) {
-      var train = [], test = [];
-      sorted.forEach(function (item, i) {
-        if (i % 5 === f) test.push(item); else train.push(item);
-      });
-      var auc = oddsAuc(fitOddsModel(train, prior, asOf), test, prior, asOf);
-      if (auc !== null) foldScores.push(auc);
+    // One cross-validation pass reports both discrimination (AUC) and
+    // calibration (Brier: mean squared error of the held-out odds).
+    function crossVal(set) {
+      var scores = [], brierSum = 0, brierN = 0;
+      for (var f = 0; f < 5; f++) {
+        var train = [], test = [];
+        set.forEach(function (item, i) {
+          if (i % 5 === f) test.push(item); else train.push(item);
+        });
+        var model = fitOddsModel(train, prior, asOf);
+        var auc = oddsAuc(model, test, prior, asOf);
+        if (auc !== null) scores.push(auc);
+        test.forEach(function (item) {
+          var odds = adjustedOdds(item.p, model.cells, model.adjust, model.rates, prior, asOf);
+          var y = item.launched ? 1 : 0;
+          brierSum += (odds - y) * (odds - y);
+          brierN++;
+        });
+      }
+      var mean = 0;
+      if (scores.length > 0) {
+        var sum = 0;
+        scores.forEach(function (v) { sum += v; });
+        mean = roundTo(sum / scores.length, 4);
+      }
+      return {
+        foldScores: scores,
+        meanAuc: mean,
+        brier: brierN > 0 ? roundTo(brierSum / brierN, 4) : null
+      };
     }
-    var meanAuc = 0;
-    if (foldScores.length > 0) {
-      var s = 0;
-      foldScores.forEach(function (v) { s += v; });
-      meanAuc = roundTo(s / foldScores.length, 4);
+    var cv = crossVal(sorted);
+    var foldScores = cv.foldScores;
+    var meanAuc = cv.meanAuc;
+    // Placebo: same pipeline, launch labels deterministically shuffled.
+    // A real signal collapses to AUC near 0.5 here; if it does not, the
+    // headline AUC is an artefact and must not be trusted.
+    var labels = sorted.map(function (item) { return item.launched; });
+    var seed = 20261209;
+    for (var i = labels.length - 1; i > 0; i--) {
+      seed = (seed * 1103515245 + 12345) % 2147483648;
+      var j = seed % (i + 1);
+      var tmp = labels[i]; labels[i] = labels[j]; labels[j] = tmp;
     }
+    var placeboSet = sorted.map(function (item, k) {
+      return { p: item.p, cell: item.cell, launched: labels[k] };
+    });
+    var placebo = crossVal(placeboSet);
     var flat = meanAuc <= 0.5;
     return {
       prior: prior,
       mean_auc: meanAuc,
       fold_aucs: foldScores,
+      brier: cv.brier,
+      placebo_auc: placebo.meanAuc,
+      placebo_brier: placebo.brier,
       flat: flat,
       traded: comps.length,
       pretoken: pretoken.length,
