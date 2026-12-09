@@ -109,7 +109,7 @@ function boardDocument(snapshot: any, payload: any): any {
     source: snapshot.source,
     model_version: MODEL_VERSION,
     methodology: {
-      formula: 'Implied value = 10^(intercept + slope * log10(TVL) + sector residual), times the velocity multiplier, times the age multiplier.',
+      formula: 'Implied value = 10^(intercept + slope * log10(TVL) + sector residual), times the squared velocity multiplier; age enters through launch odds only.',
       regression: 'Huber iteratively-reweighted power-law size curve with empirical-Bayes sector shrinkage with constant 8, on ' + model.traded_count + ' clean token-family comps.',
       oos_fold_err: model.oos_fold_err,
       spearman_rho: model.spearman_rho,

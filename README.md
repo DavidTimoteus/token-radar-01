@@ -32,8 +32,9 @@ strictly falling from rank 1.
   `10^(intercept + slope × log10(TVL) + sector residual)`, fitted on clean
   traded comps only. Sector residuals use empirical-Bayes shrinkage
   (constant 8), so a sector with few comps is pulled toward the curve
-  instead of being trusted at face value. A 7-day velocity tilt and an age
-  tilt adjust the raw value. P25–P75 bands come from the leave-one-out
+  instead of being trusted at face value. A squared 7-day velocity tilt
+  adjusts the raw value (age enters through launch odds only; an age tilt
+  double-counted it and raised LOOCV fold error). P25–P75 bands come from the leave-one-out
   residual quartiles.
 - **Launch odds.** Age-bucket × TVL-tier launched share, smoothed toward the
   global launched share (constant 10), plus a two-parameter logistic
@@ -68,8 +69,8 @@ itself clears its costs at the P25 estimate. Read both.
 From the v3 board generated against the frozen snapshot (758 protocols):
 
 - 198 board rows, watchlist coverage 40/40
-- 87 `FARM` / 21 `THIN` / 90 `SKIP`
-- Size-curve LOOCV fold error 3.52x, Spearman ρ 0.341
+- 83 `FARM` / 25 `THIN` / 90 `SKIP`
+- Size-curve LOOCV fold error 3.38x, Spearman ρ 0.340
 - Launch-odds held-out AUC 0.7824 (5-fold)
 
 These numbers describe that run. Re-running against a different snapshot
@@ -81,7 +82,7 @@ watchlist coverage, rank order, positive implied values, launch odds in
 
 Stated plainly, because a radar that hides its error bars is decoration:
 
-- The LOOCV fold error (3.52x) is wide. Treat implied values as an ordering
+- The LOOCV fold error (3.38x) is wide. Treat implied values as an ordering
   with bands (P25–P75), not as price targets.
 - Launch odds are a fitted proxy from one snapshot, not a calibrated
   probability of a launch date. The engine now reports a held-out Brier
