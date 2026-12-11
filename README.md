@@ -88,8 +88,15 @@ Stated plainly, because a radar that hides its error bars is decoration:
   probability of a launch date. The engine now reports a held-out Brier
   score, a label-shuffle placebo AUC, and a walk-forward size-curve fold
   error (oldest 70% of comps fitted, newest 30% tested) on every run, in
-  `model_stats` and on the dashboard. Bootstrap rank ranges are not
-  reported yet — see `docs/SENSITIVITY.md`.
+  `model_stats` and on the dashboard.
+- Every row also carries a bootstrap rank interval (400 seeded refits of
+  the 93 clean comps) and closed-form flip points: the TVL, 7-day growth,
+  or launch odds that would tie the neighbour above or below, and the
+  airdrop share at which the farm verdict changes. On the sealed snapshot
+  the median watchlist interval is 16 places wide and 189 rows sit within
+  25% of TVL of the row above them, so mid-board rank gaps are ties with a
+  sort order. Intervals price comp-sample risk only — a floor on
+  uncertainty, detailed in `docs/SENSITIVITY.md`.
 - Gas and bridge costs are chain-profile estimates, not live quotes.
 - Farm plans assume a 5% airdrop share of implied value at the recommended
   ticket. That assumption is printed on every row so it can be challenged.
@@ -101,6 +108,8 @@ Stated plainly, because a radar that hides its error bars is decoration:
 | `main.ts` | Entrypoint: reads the snapshot, asserts the payload, writes board, dashboard, screenshots, dossier |
 | `dashboard/model.js` | Shared valuation engine (Node module and browser global `RadarModel`) |
 | `dashboard/index.html`, `app.js`, `app.css` | Static offline dashboard: KPI cards, filters, sortable board, per-protocol detail |
+| `lib/uncertainty.ts` | Seeded bootstrap rank intervals and flip points, refitting the board's own estimator |
+| `tests/uncertainty.check.ts` | Framework-free self-check for the intervals, flips, and determinism |
 | `vendor/makefun-board.ts` | Dossier builder |
 | `screenshots/` | Board, detail, and filtered views |
 | `docs/SENSITIVITY.md` | Criteria, hard constraints, and sensitivity plan |

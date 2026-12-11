@@ -221,6 +221,8 @@ function openModal(row, list) {
       valRow('Size-curve value (P25–P75)', mc(v.raw_usd) + ' (' + mc(v.p25_usd) + '–' + mc(v.p75_usd) + ')') +
       valRow('Launch odds', row.launch_odds.toFixed(3)) +
       valRow('Implied value = expected value', mc(row.implied_value_usd)) +
+      (row.uncertainty ? valRow('Bootstrap rank P10–P90, 400 comp refits', '#' + row.uncertainty.rank_p10 + '–#' + row.uncertainty.rank_p90 + ' · top-10 ' + Math.round(row.uncertainty.prob_top10 * 100) + '%') : '') +
+      (row.flip_points && row.flip_points.above ? valRow('TVL to catch #' + row.flip_points.above.rank, '+' + row.flip_points.above.tvl_change_pct + '% alone') : '') +
       '</div>') +
     panel('Closest Size-Tier Comps', 'Nearest TVL cohort', compTable(cc) + cn) +
     panel('Sector Comps', esc(row.category) + ' · ' + secTr + '/' + (secTr + secPre) + ' launched',

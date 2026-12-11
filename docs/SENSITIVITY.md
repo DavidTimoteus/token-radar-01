@@ -62,10 +62,56 @@ questions, not results — no number below is imputed.
   `dashboard/model.js` on every run and shown on the dashboard. Their
   values on the real snapshot are still unknown until the kit snapshot is
   available; they were verified end-to-end on a synthetic fixture only.
-- No bootstrap rank ranges yet.
-- Sensitivity flip points have not been computed.
+- Bootstrap rank ranges and flip points are computed; see below.
 - The watchlist exception to the board filter has not been re-verified
   against a snapshot in this workspace.
 
 Each gap closes only by running the model on the snapshot and publishing
 the resulting numbers, including the unflattering ones.
+
+## Bootstrap rank ranges and flip points — computed 2026-12-11
+
+Questions 5 and 6 above now have numbers, produced by
+`lib/uncertainty.ts` on every run and published per row in `board.json`
+(`uncertainty`, `flip_points`), with the rank interval and the TVL flip
+point also shown in the dashboard detail view.
+
+Method, in one paragraph: resample the 93 clean traded comps with
+replacement on a seeded generator, refit the board's own Huber size
+curve and empirical-Bayes sector table, reprice all 198 rows holding
+launch odds, TVL, and 7-day growth fixed, and re-rank. 400 refits, seed
+20261211, so two runs write identical bytes. Flip points are closed
+form: TVL enters as TVL^slope, growth through the squared clamped
+velocity tilt alone, odds linearly with the 0.95 cap. A flip the clamp
+or the cap makes unreachable is reported as null, never extrapolated.
+
+What the sealed snapshot actually says, unflattering parts first:
+
+- The slope itself is soft. Published 0.4334; bootstrap median 0.4321,
+  but P10–P90 runs 0.3034 to 0.5834. Ninety-three comps do not pin a
+  power law down, and every large-TVL valuation inherits that.
+- Watchlist rank intervals are wide: median P10–P90 width 16 places,
+  widest 60. A single published rank for those rows is an ordering
+  convenience, not a finding, and the board now says so per row.
+- Neighbours are close. 189 of the 197 rows with a row above them would
+  catch it with under 25% more TVL, and the closest pair sits about
+  0.002% of implied value apart. Rank differences in the middle of the
+  board should be read as ties with a sort order.
+- The top is firmer than the middle, not firm. Rank 1 holds a top-10
+  place in 93.8% of refits and its exact published rank in 50.2%;
+  rank 4 is top-10 in 97.5% of refits but exactly fourth in 14.5%.
+  Membership of the top group is a claim the data supports; the order
+  inside it mostly is not.
+- Verdicts rest on the 5% airdrop-share assumption more than on the
+  curve. Each row now carries the share at which its verdict flips
+  (`airdrop_share_flip_pct`): the top rows flip between roughly 0.9%
+  and 2.0%, so they survive a much stingier airdrop than assumed,
+  while hard-gated rows report no share because outflow or a shallow
+  pool decided them, not money.
+
+Limits, stated plainly: holding odds and each protocol's own inputs
+fixed prices comp-sample risk only, so these intervals are a floor on
+uncertainty. Growth flip points ignore the small odds movement a growth
+change would also cause, which makes them conservative. Questions 1
+(weight flips across shrinkage and smoothing constants) and the
+watchlist-filter re-verification remain open.

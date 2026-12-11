@@ -10,6 +10,7 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, copyFi
 import { join, dirname, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier } from './vendor/makefun-board.ts';
+import { attachUncertainty } from './lib/uncertainty.ts';
 import './dashboard/model.js';
 
 const MODEL = (globalThis as any).RadarModel;
@@ -74,6 +75,46 @@ function assertPayload(snapshot: any, payload: any): void {
   }
 }
 
+// The intervals are published numbers, so they get the same hard checks
+// as the ranks: an inverted interval or a probability outside 0..1 must
+// stop the run, not ship in board.json for a reader to trip over.
+function assertUncertainty(payload: any): void {
+  const total = payload.rows.length;
+  for (const r of payload.rows) {
+    const u = r.uncertainty;
+    if (!u) fail('bootstrap interval missing at row ' + r.slug);
+    if (!(u.rank_p10 >= 1 && u.rank_p10 <= u.rank_median)) {
+      fail('bootstrap rank interval inverted below the median at row ' + r.slug);
+    }
+    if (!(u.rank_median <= u.rank_p90 && u.rank_p90 <= total)) {
+      fail('bootstrap rank interval inverted above the median at row ' + r.slug);
+    }
+    if (!(u.implied_p10_usd > 0 && u.implied_p10_usd <= u.implied_median_usd)) {
+      fail('bootstrap value interval inverted at row ' + r.slug);
+    }
+    if (!(u.implied_median_usd <= u.implied_p90_usd)) {
+      fail('bootstrap value interval does not rise at row ' + r.slug);
+    }
+    for (const key of ['prob_top10', 'prob_top25', 'prob_published_rank']) {
+      if (!(u[key] >= 0 && u[key] <= 1)) fail(key + ' outside 0..1 at row ' + r.slug);
+    }
+    if (u.prob_top10 > u.prob_top25) fail('top-10 odds above top-25 odds at row ' + r.slug);
+    const f = r.flip_points;
+    if (r.rank > 1 && (!f.above || f.above.rank !== r.rank - 1)) {
+      fail('flip point above names the wrong neighbour at row ' + r.slug);
+    }
+    if (r.rank < total && (!f.below || f.below.rank !== r.rank + 1)) {
+      fail('flip point below names the wrong neighbour at row ' + r.slug);
+    }
+    if (f.above && !(f.above.tvl_change_pct > 0)) {
+      fail('catching the row above should take more TVL at row ' + r.slug);
+    }
+    if (f.below && !(f.below.tvl_change_pct < 0)) {
+      fail('falling to the row below should take less TVL at row ' + r.slug);
+    }
+  }
+}
+
 function copyTreeFiltered(src: string, dest: string): void {
   mkdirSync(dest, { recursive: true });
   for (const entry of readdirSync(src, { withFileTypes: true })) {
@@ -117,6 +158,7 @@ function boardDocument(snapshot: any, payload: any): any {
       implied_value: 'Implied value in dollars is the expected value (the size-curve value times the launch odds); rank is by implied value; the size-curve value field keeps the raw size-curve value for display; farm verdicts and the P25 net expected value use the size-curve P25, the value if the token launches.',
       pretoken_filter: 'A protocol is pre-token when its CoinGecko id, its symbol, and its market cap are all absent.'
     },
+    uncertainty: payload.uncertainty,
     model_stats: model,
     watchlist_coverage: payload.summary.watchlist_covered + '/' + payload.summary.watchlist_total,
     sector_benchmarks: payload.sectorMedians,
@@ -135,6 +177,11 @@ function main(): void {
   const snapshot = JSON.parse(readFileSync(inputPath, 'utf8'));
   const payload = MODEL.buildPayload(snapshot);
   assertPayload(snapshot, payload);
+  // Intervals and flip points ride along in board.json and in the data
+  // script the dashboard reads, so the detail view can show how firm a
+  // rank is without refitting anything in the browser.
+  payload.uncertainty = attachUncertainty(MODEL, snapshot, payload);
+  assertUncertainty(payload);
 
   mkdirSync(outDir, { recursive: true });
   const board = boardDocument(snapshot, payload);

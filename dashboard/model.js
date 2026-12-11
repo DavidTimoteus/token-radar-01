@@ -794,6 +794,7 @@ globalThis.RadarModel = {
   oddsFitSet, escHtml, moneyCompact, moneyFull, money2, pctText,
   signedMoney, depositText,
   roundTo, clamp, medianOf, quartileOf, rankCorr, pairAuc, catOf,
-  ageDays, cellIndex, buildCells, scoreProtocol
+  ageDays, cellIndex, buildCells, scoreProtocol,
+  huberFit, compPoint, sectorTable, velocityMult, chgOf
 };
 })();
